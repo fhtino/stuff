@@ -1,0 +1,33 @@
+using HCALib;
+using System;
+
+namespace HttpsCertAlert
+{
+    public class CheckViewModel
+    {
+        private readonly HttpsCheck _check;
+
+        public CheckViewModel(HttpsCheck check)
+        {
+            _check = check;
+        }
+
+        public string Group => _check.Group;
+        public string URL => _check.Url;
+        public Status Status => _check.Status;
+
+        public int? ExpirationDays
+        {
+            get
+            {
+                if (_check.ValidToDT == DateTime.MinValue)
+                    return null;
+                return (int?)DateTime.UtcNow.Subtract(_check.ValidToDT).TotalDays;
+            }
+        }
+
+        public DateTime ValidTo => _check.ValidToDT;
+        public DateTime LastCheck => _check.LastCheckDT;
+        public string? LastError => _check.LastError;
+    }
+}
