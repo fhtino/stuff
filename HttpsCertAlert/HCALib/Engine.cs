@@ -27,21 +27,21 @@ namespace HCALib
 
             X509Certificate2 myCertificate = null;
 
-            var handler = new WebRequestHandler()
+            var handler = new HttpClientHandler()
             {
                 //Proxy = null,
                 //UseProxy = true,
                 //UseDefaultCredentials=true,                
                 DefaultProxyCredentials = CredentialCache.DefaultCredentials,   // ????
-                AllowAutoRedirect = false,
-
-                ServerCertificateValidationCallback =
-                    (object sender, X509Certificate certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors) =>
-                    {
-                        myCertificate = new X509Certificate2(certificate);
-                        return true;
-                    }
+                AllowAutoRedirect = false
             };
+
+            handler.ServerCertificateCustomValidationCallback =
+                (HttpRequestMessage requestMessage, X509Certificate2 certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors) =>
+                {
+                    myCertificate = certificate == null ? null : new X509Certificate2(certificate);
+                    return true;
+                };
 
 
             using (var httpClient = new HttpClient(handler))
