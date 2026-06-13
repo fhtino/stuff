@@ -27,7 +27,7 @@ namespace HCALib
 
             X509Certificate2 myCertificate = null;
 
-            var handler = new WebRequestHandler()
+            var handler = new HttpClientHandler()
             {
                 //Proxy = null,
                 //UseProxy = true,
@@ -35,8 +35,8 @@ namespace HCALib
                 DefaultProxyCredentials = CredentialCache.DefaultCredentials,   // ????
                 AllowAutoRedirect = false,
 
-                ServerCertificateValidationCallback =
-                    (object sender, X509Certificate certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors) =>
+                ServerCertificateCustomValidationCallback =
+                    (request, certificate, chain, sslPolicyErrors) =>
                     {
                         myCertificate = new X509Certificate2(certificate);
                         return true;
