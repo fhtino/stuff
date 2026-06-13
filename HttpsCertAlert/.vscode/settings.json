@@ -1,0 +1,6 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "x:\\work_fabry\\src\\GitHub\\stuff.git\\HttpsCertAlert\\dotnet": true,
+        "dotnet build": true
+    }
+}
