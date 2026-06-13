@@ -5,7 +5,6 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
-using System.Text;
 using System.Threading.Tasks;
 
 
@@ -27,22 +26,16 @@ namespace HCALib
 
             X509Certificate2 myCertificate = null;
 
-            var handler = new WebRequestHandler()
+            var handler = new HttpClientHandler
             {
-                //Proxy = null,
-                //UseProxy = true,
-                //UseDefaultCredentials=true,                
-                DefaultProxyCredentials = CredentialCache.DefaultCredentials,   // ????
+                DefaultProxyCredentials = CredentialCache.DefaultCredentials,
                 AllowAutoRedirect = false,
-
-                ServerCertificateValidationCallback =
-                    (object sender, X509Certificate certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors) =>
-                    {
-                        myCertificate = new X509Certificate2(certificate);
-                        return true;
-                    }
+                ServerCertificateCustomValidationCallback = (message, certificate, chain, sslPolicyErrors) =>
+                {
+                    myCertificate = certificate != null ? new X509Certificate2(certificate) : null;
+                    return true;
+                }
             };
-
 
             using (var httpClient = new HttpClient(handler))
             {
