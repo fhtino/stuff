@@ -5,7 +5,6 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
-using System.Text;
 using System.Threading.Tasks;
 
 
@@ -27,18 +26,14 @@ namespace HCALib
 
             X509Certificate2 myCertificate = null;
 
-            var handler = new WebRequestHandler()
+            var handler = new HttpClientHandler()
             {
-                //Proxy = null,
-                //UseProxy = true,
-                //UseDefaultCredentials=true,                
-                DefaultProxyCredentials = CredentialCache.DefaultCredentials,   // ????
+                DefaultProxyCredentials = CredentialCache.DefaultCredentials,
                 AllowAutoRedirect = false,
-
-                ServerCertificateValidationCallback =
-                    (object sender, X509Certificate certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors) =>
+                ServerCertificateCustomValidationCallback =
+                    (requestMessage, certificate, chain, sslPolicyErrors) =>
                     {
-                        myCertificate = new X509Certificate2(certificate);
+                        myCertificate = certificate;
                         return true;
                     }
             };
@@ -53,9 +48,13 @@ namespace HCALib
                         try
                         {
                             myCertificate = null;
-                            //await httpClient.GetStringAsync(check.Url);
                             await httpClient.GetAsync(check.Url);
-                            var dt = myCertificate.NotAfter;
+
+                            if (myCertificate == null)
+                            {
+                                throw new InvalidOperationException("Certificate was not captured.");
+                            }
+
                             check.ValidToDT = myCertificate.NotAfter;
                             check.LastError = null;
 
