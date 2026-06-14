@@ -1,0 +1,11 @@
+<Application x:Class="HttpsCertAlert.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ImageSource x:Key="IconBlue">pack://application:,,,/Resources/lock_blue.ico</ImageSource>
+        <ImageSource x:Key="IconGreen">pack://application:,,,/Resources/lock_green.ico</ImageSource>
+        <ImageSource x:Key="IconRed">pack://application:,,,/Resources/lock_red.ico</ImageSource>
+        <ImageSource x:Key="WorldIcon">pack://application:,,,/Resources/world_blue.ico</ImageSource>
+    </Application.Resources>
+</Application>

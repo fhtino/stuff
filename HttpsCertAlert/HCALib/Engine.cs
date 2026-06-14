@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
@@ -25,22 +24,25 @@ namespace HCALib
                 check.Status = Status.OLD_DATA;
             }
 
-            X509Certificate2 myCertificate = null;
+            X509Certificate2? myCertificate = null;
 
-            var handler = new WebRequestHandler()
+            var handler = new HttpClientHandler
             {
-                //Proxy = null,
-                //UseProxy = true,
-                //UseDefaultCredentials=true,                
-                DefaultProxyCredentials = CredentialCache.DefaultCredentials,   // ????
+                UseDefaultCredentials = true,
                 AllowAutoRedirect = false,
-
-                ServerCertificateValidationCallback =
-                    (object sender, X509Certificate certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors) =>
+                ServerCertificateCustomValidationCallback = (_, certificate, _, _) =>
+                {
+                    if (certificate is X509Certificate2 cert2)
                     {
-                        myCertificate = new X509Certificate2(certificate);
-                        return true;
+                        myCertificate = cert2;
                     }
+                    else if (certificate is not null)
+                    {
+                        myCertificate = new X509Certificate2(certificate.Export(X509ContentType.Cert));
+                    }
+
+                    return true;
+                }
             };
 
 
@@ -55,7 +57,11 @@ namespace HCALib
                             myCertificate = null;
                             //await httpClient.GetStringAsync(check.Url);
                             await httpClient.GetAsync(check.Url);
-                            var dt = myCertificate.NotAfter;
+                            if (myCertificate is null)
+                            {
+                                throw new InvalidOperationException("No certificate information was returned by the HTTPS handshake.");
+                            }
+
                             check.ValidToDT = myCertificate.NotAfter;
                             check.LastError = null;
 
