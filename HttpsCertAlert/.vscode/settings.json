@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "dotnet build": true,
+        "dotnet workload": true,
+        "timeout": true,
+        "dotnet run": true
+    }
+}

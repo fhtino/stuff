@@ -1,0 +1,92 @@
+<Window x:Class="HttpsCertAlert.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:tb="http://www.hardcodet.net/taskbar"
+        Title="HTTPS Certificate Alert" Height="600" Width="1000"
+        Icon="{StaticResource IconWorldBlue}"
+        WindowStartupLocation="CenterScreen"
+        Loaded="Window_Loaded">
+    
+    <DockPanel LastChildFill="True">
+        <!-- Tray Icon -->
+        <tb:TaskbarIcon x:Name="TaskbarIcon" 
+                        IconSource="{StaticResource IconLockBlue}"
+                        ToolTipText="HTTPS Certificate Alert"
+                        Visibility="Visible">
+        </tb:TaskbarIcon>
+
+        <!-- Status Bar -->
+        <StatusBar DockPanel.Dock="Bottom" Height="25">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="" />
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- Footer with controls -->
+        <Grid DockPanel.Dock="Bottom" Height="35">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <CheckBox x:Name="CheckBoxAutoRefresh" Grid.Column="0" VerticalAlignment="Center" Margin="10,0,20,0">
+                Auto Refresh
+            </CheckBox>
+            <TextBlock Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                Version:
+            </TextBlock>
+            <TextBlock x:Name="VersionText" Grid.Column="2" VerticalAlignment="Center" Margin="0,0,20,0" />
+            <TextBlock Grid.Column="3" VerticalAlignment="Center">
+                <Hyperlink NavigateUri="https://github.com/fhtino/stuff" RequestNavigate="Hyperlink_RequestNavigate">
+                    GitHub Repository
+                </Hyperlink>
+            </TextBlock>
+        </Grid>
+
+        <!-- Main Grid -->
+        <DataGrid x:Name="DataGridChecks" 
+                  ItemsSource="{Binding Checks}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  Margin="10">
+            
+            <!-- Row Style with Status-based coloring -->
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Setter Property="Background" Value="White" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Status}" Value="OK">
+                            <Setter Property="Background" Value="#C8E6C9" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="EXPIRING">
+                            <Setter Property="Background" Value="#FFE0B2" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="EXPIRED">
+                            <Setter Property="Background" Value="#FFCDD2" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="ERROR">
+                            <Setter Property="Background" Value="#FFCDD2" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="OLD_DATA">
+                            <Setter Property="Background" Value="#E0E0E0" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Group" Binding="{Binding Group}" Width="100" />
+                <DataGridTextColumn Header="URL" Binding="{Binding URL}" Width="250" />
+                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100" />
+                <DataGridTextColumn Header="Expiration Days" Binding="{Binding ExpirationDays}" Width="120" />
+                <DataGridTextColumn Header="Valid To" Binding="{Binding ValidTo, StringFormat=yyyy-MM-dd HH:mm:ss}" Width="150" />
+                <DataGridTextColumn Header="Last Check" Binding="{Binding LastCheck, StringFormat=yyyy-MM-dd HH:mm:ss}" Width="150" />
+                <DataGridTextColumn Header="Last Error" Binding="{Binding LastError}" Width="250" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>
